@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moni turns into a Cat</title>
+<style>
+:root{--ink:#49384b;--pink:#f7b8c9;--cream:#fff8ed;--lav:#d9c9f3;--mint:#c8e8d6;--dark:#392c43}
+*{box-sizing:border-box}
+body{margin:0;background:#f8e9ee;color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:10px 15px;background:#f2b8c8;color:#49384b;font-weight:800;box-shadow:0 3px 0 #d995aa}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #d995aa}
+.wrap{max-width:1180px;margin:auto;padding:18px}
+header{text-align:center;padding:14px 8px 8px}
+h1{font-size:clamp(1.6rem,4vw,2.5rem);margin:5px 0}
+.subtitle{margin:0;color:#876b83}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.tabs button{background:#fff8ed;box-shadow:0 3px 0 #e3cbd3}
+.rainbow-text{
+  font-weight:900;
+  font-size:1.2em;
+  letter-spacing:.5px;
+  background:linear-gradient(90deg,#e63946,#f77f00,#e0a800,#2a9d4a,#1d8fd1,#6a4cff,#d6249f,#e63946);
+  background-size:200% auto;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+  animation:rainbow-slide 4s linear infinite;
+}
+@keyframes rainbow-slide{to{background-position:200% center}}
+@media(prefers-reduced-motion:reduce){.rainbow-text{animation:none}}
+.tabs button.active{background:#d9c9f3;box-shadow:0 3px 0 #b6a0d8}
+.tabs button.locked-tab{background:#e9e5e8;color:#aaa0aa;box-shadow:0 3px 0 #d6cfd5;filter:saturate(.45)}
+.tabs button.locked-tab:hover{background:#e2dce2;color:#8f8490}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:5px}
+.tab-date{font-size:.78rem;font-weight:800;color:#a47c98;letter-spacing:.5px}
+.lock-backdrop{position:fixed;inset:0;z-index:20;background:#382b3dbb;display:grid;place-items:center;padding:18px}
+.lock-backdrop.hidden{display:none!important}
+.lock-dialog{position:relative;width:min(100%,430px);background:#fff9f5;border:3px solid #ead4dc;border-radius:24px;padding:27px 24px 24px;text-align:center;box-shadow:0 12px 35px #24182d55;animation:pop-in .2s ease-out}
+.lock-close{position:absolute;right:12px;top:10px;background:transparent;box-shadow:none;color:#8b7488;font-size:1.7rem;padding:2px 8px}
+.lock-icon{font-size:2.5rem;margin-bottom:4px}
+.lock-kicker{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:#a47c98;font-weight:800;margin:0}
+.lock-dialog h2{color:#63475f;margin:7px 0 8px;font-size:1.45rem}
+.lock-copy{color:#806c7f;line-height:1.5;margin:0 auto 16px;max-width:330px}
+.hint-card{background:#f8edf4;border:1px dashed #dcb7cc;border-radius:15px;padding:12px 14px;margin:0 0 15px}
+.hint-card span{font-size:.68rem;letter-spacing:1.5px;color:#a47c98;font-weight:900}
+.hint-card p{margin:5px 0 0;color:#654c65;font-weight:700;line-height:1.45}
+#chapterPassword{width:100%;padding:12px 14px;border:2px solid #ead4dc;border-radius:12px;background:white;color:#49384b;font:inherit;outline:none}
+#chapterPassword:focus{border-color:#c69bb8;box-shadow:0 0 0 3px #e9d5e555}
+.unlock-button{width:100%;margin-top:8px}
+.lock-error{min-height:1.2em;margin:6px 0 0;color:#b34d70;font-size:.85rem}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.gacha-heading{text-align:center;margin:2px auto 18px;max-width:650px}
+.gacha-kicker{color:#a47c98;text-transform:uppercase;letter-spacing:1.8px;font-size:.72rem;font-weight:900;margin:0 0 5px}
+.gacha-heading h2{margin:5px 0;color:#654a63}
+.gacha-heading>p:last-child{color:#806c7f;margin:6px 0}
+.gacha-layout{display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,1.6fr) minmax(220px,.85fr);gap:18px;align-items:start}
+.inventory-panel{background:#fffdfb;border:2px solid #ead4dc;border-radius:20px;padding:15px;box-shadow:0 5px 0 #ead4dc}
+.inventory-panel h3{margin:0 0 3px;color:#684b64;font-size:1.05rem}
+.inv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.inv-slot{aspect-ratio:1;padding:0;border-radius:10px;font-size:1.05rem;background:#f4ecef;color:#c9b6c3;border:2px solid #ead4dc;box-shadow:none}
+.inv-slot:active{transform:none;box-shadow:none}
+.inv-slot:disabled{cursor:default}
+.inv-slot.common{background:#fde4ec;border-color:#f0b9cb}
+.inv-slot.uncommon{background:#ece3f8;border-color:#cdb9ec}
+.inv-slot.rare{background:#dff3e8;border-color:#a9d6bd}
+.inv-slot.legendary{background:#fff1c9;border-color:#d7ad55}
+.gacha-result b{display:block;margin:2px 0}
+.gacha-img{margin:8px 0;border-radius:14px;overflow:hidden;border:3px solid #e7d3a6;background:#fff4d5}
+.gacha-img img{display:block;width:100%;max-height:340px;object-fit:contain}
+.gacha-img.missing{padding:28px 10px;text-align:center;color:#89651c;font-weight:800}
+@media(max-width:900px){.gacha-layout{grid-template-columns:1fr}.gacha-main{order:-1}}
+.gacha-main{min-width:0}
+.gacha-machine{position:relative;max-width:570px;margin:0 auto 15px;padding:18px 18px 16px;border-radius:28px;background:linear-gradient(145deg,#f4c4d2,#e7c8ee 58%,#d6c8ed);border:4px solid #d6a9c5;box-shadow:0 8px 0 #c89ab5, inset 0 2px 8px #fff9}
+.machine-top{background:#fff5f7;border:3px solid #d9b4ca;border-radius:22px 22px 15px 15px;padding:13px 14px 12px;text-align:center}
+.machine-label{font-size:.72rem;font-weight:1000;letter-spacing:2px;color:#8e6686}
+.machine-window{height:185px;position:relative;overflow:hidden;margin:10px auto 8px;max-width:340px;border:5px solid #d9b4ca;border-radius:22px;background:radial-gradient(circle at 50% 40%,#fff 0%,#fff3f8 60%,#f1ddec 100%);display:grid;place-items:center;box-shadow:inset 0 4px 12px #d8b7ce88}
+.capsule-ball{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:2rem;background:linear-gradient(150deg,#ff9fb8 0 49%,#fff3f6 50%);border:3px solid #d68eac;box-shadow:0 5px 0 #cb91ad;z-index:1}
+.capsule-ball span{color:#9a547b;font-weight:1000}
+.small-ball{position:absolute;width:46px;height:46px;font-size:1.2rem;opacity:.85}
+.ball-left{left:13%;bottom:18px;transform:rotate(-15deg)}
+.ball-right{right:13%;top:18px;transform:rotate(15deg)}
+.machine-display{display:inline-block;background:#63475f;color:#fff2f8;border-radius:999px;padding:6px 17px;font-size:.75rem;font-weight:900;letter-spacing:1px}
+.machine-base{padding:14px 5px 0;text-align:center}
+.machine-slot{margin:0 auto 12px;max-width:290px;background:#8b6686;color:#fff4f8;border-radius:8px;padding:7px;font-size:.65rem;letter-spacing:1px;font-weight:800}
+.pull-button{background:#fff8ed;color:#684b64;box-shadow:0 4px 0 #c28eaa;padding:12px 24px;border-radius:999px}
+.pull-button:disabled{opacity:.5;cursor:not-allowed}
+.machine-lever{position:absolute;right:-15px;top:92px;width:22px;height:76px}
+.machine-lever span{position:absolute;left:8px;top:16px;width:7px;height:49px;background:#a77b9b;border-radius:8px;transform:rotate(-13deg)}
+.machine-lever i{position:absolute;top:2px;left:0;width:22px;height:22px;border-radius:50%;background:#f5a9c1;border:3px solid #c77fa1;box-shadow:0 2px 0 #a66b91}
+.gacha-machine.pulling .capsule-ball:not(.small-ball){animation:capsule-wiggle .65s ease-in-out}
+.gacha-machine.pulling .machine-lever i{transform:translateY(14px)}
+@keyframes capsule-wiggle{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-18px) rotate(25deg)}50%{transform:translateY(12px) rotate(-25deg)}75%{transform:translateY(-8px) rotate(12deg)}}
+.gacha-result{max-width:570px;margin:0 auto;background:#fffdfb;border-color:#e6b8c8;min-height:120px}
+.gacha-result.legendary{border:3px solid #d7ad55;background:linear-gradient(135deg,#fff9e8,#fff4d5);box-shadow:0 8px 0 #e7d3a6}
+.gacha-result .rarity{display:inline-block;border-radius:999px;padding:3px 9px;margin-bottom:6px;background:#f5e8f0;color:#91658a;font-size:.7rem;font-weight:900;letter-spacing:1px}
+.gacha-result.legendary .rarity{background:#f6e7b9;color:#89651c}
+.gacha-result p{line-height:1.55}
+.gacha-footnote{text-align:center;max-width:570px;margin:13px auto}
+.rarity-legend{max-width:570px;margin:0 auto;background:#fffdfb;border:2px solid #ead4dc;border-radius:16px;padding:12px 14px;font-size:.85rem;color:#806c7f}
+.rarity-legend>b{display:block;font-size:.7rem;letter-spacing:1.5px;color:#a47c98;margin-bottom:6px}
+.rarity-legend ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rarity-legend li{display:flex;gap:10px;align-items:flex-start;line-height:1.4}
+.rarity-legend li b{color:#684b64}
+.legend-dot{flex:none;width:16px;height:16px;border-radius:50%;margin-top:2px;border:2px solid}
+.legend-dot.normal{background:linear-gradient(135deg,#fde4ec 50%,#ece3f8 50%);border-color:#f0b9cb}
+.legend-dot.rare{background:#dff3e8;border-color:#a9d6bd}
+.legend-dot.legendary{background:#fff1c9;border-color:#d7ad55}
+.voucher-panel{background:#fffdfb;border:2px solid #ead4dc;border-radius:20px;padding:17px;box-shadow:0 5px 0 #ead4dc}
+.voucher-header{display:flex;gap:10px;align-items:flex-start}
+.voucher-header>span{font-size:1.8rem}
+.voucher-header h3{margin:2px 0 3px;color:#684b64;font-size:1.05rem}
+.voucher-header p{margin:0 0 12px;line-height:1.4}
+.balance-card{background:linear-gradient(135deg,#f8e0e9,#eee3f7);border:1px solid #e7cbdc;border-radius:15px;padding:13px;text-align:center;margin:8px 0 16px}
+.balance-card span,.balance-card small{display:block;color:#8b7087;font-size:.7rem;font-weight:900;letter-spacing:1px}
+.balance-card strong{display:block;font-size:2rem;color:#684b64;line-height:1.25}
+.balance-card small{font-weight:600;letter-spacing:0}
+#voucherForm label{display:block;font-size:.83rem;font-weight:800;margin:0 0 6px;color:#684b64}
+#voucherInput{width:100%;padding:11px 12px;border:2px solid #ead4dc;border-radius:11px;background:white;color:#49384b;font:inherit;outline:none}
+#voucherInput:focus{border-color:#c69bb8;box-shadow:0 0 0 3px #e9d5e555}
+.voucher-button{width:100%;margin-top:9px}
+.voucher-message{min-height:1.2em;margin:7px 0 0;font-size:.82rem;color:#8b6686;line-height:1.4}
+.voucher-note{margin-top:15px;padding:11px 12px;background:#fbf1f6;border-radius:12px;color:#775e75;font-size:.83rem;line-height:1.45}
+.voucher-note p{margin:4px 0 0}
+.voucher-history{margin-top:14px;border-top:1px dashed #e8cbd5;padding-top:11px;font-size:.83rem}
+.voucher-history p{margin:5px 0 0}
+.voucher-history ul{margin:6px 0 0;padding-left:18px;color:#806c7f}
+@media(max-width:700px){.gacha-layout{grid-template-columns:1fr}.gacha-machine{margin-right:8px}.machine-lever{right:-13px}.voucher-panel{max-width:none}}
+
+@keyframes pop-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.panel{background:var(--cream);border:3px solid #ead4dc;border-radius:22px;padding:18px;box-shadow:0 8px 0 #e8cbd5}
+.hidden{display:none!important}
+.day-one{background:radial-gradient(ellipse at 50% 15%,#fffdf8 0%,#fff5f2 48%,#f8e4ec 100%);overflow:hidden}
+.day-one-inner{max-width:680px;margin:0 auto;text-align:center;padding:12px 8px 18px}
+.day-one-kicker{color:#a47c98;text-transform:uppercase;letter-spacing:2px;font-size:.75rem;font-weight:800;margin:4px 0 8px}
+.day-one h2{font-size:clamp(1.45rem,4vw,2rem);margin:8px 0;color:#63475f}
+.bouquet-scene{height:190px;max-width:420px;margin:8px auto 14px;position:relative;display:grid;place-items:center;border-radius:24px;background:linear-gradient(145deg,#fce4e9,#f5eafa 55%,#e7f2e8);border:2px solid #f1d4df;overflow:hidden}
+.bouquet{font-size:6.8rem;filter:drop-shadow(0 7px 5px #b98da855);animation:gentle-bob 3s ease-in-out infinite}
+.sparkle{position:absolute;color:#c18caf;font-size:1.7rem}
+.sparkle-one{top:24px;left:19%}.sparkle-two{top:48px;right:20%;font-size:1.3rem}.sparkle-three{bottom:25px;right:27%;font-size:1.5rem}
+.day-one-note{max-width:570px;margin:0 auto;background:#fffdfb;border:2px dashed #e8bdce;border-radius:20px;padding:20px 24px;text-align:left;line-height:1.75;box-shadow:0 5px 0 #f0d9e1}
+.day-one-note p{margin:7px 0 13px}
+.day-one-note .note-greeting{font-family:Georgia,serif;font-size:1.25rem;color:#9b6684;font-weight:bold}
+.note-signoff{text-align:right;color:#876b83}
+.day-one-foot{margin:18px 0 2px;color:#9a7890;font-size:.9rem;font-style:italic}
+
+.day-one-story {
+  max-width: 570px;
+  margin: 18px auto 22px;
+  padding: 18px 22px;
+  background: #fffdfb;
+  border: 2px dashed #e8bdce;
+  border-radius: 20px;
+  text-align: left;
+  line-height: 1.7;
+  box-shadow: 0 5px 0 #f0d9e1;
+  animation: pop-in .6s ease-out;
+}
+
+.day-one-story p {
+  margin: 8px 0 12px;
+}
+
+.day-one-story .story-kicker {
+  text-align: center;
+  color: #a47c98;
+  font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.day-one-story .story-ending {
+  text-align: center;
+  color: #9b6684;
+  font-weight: 900;
+  margin-top: 16px;
+}
+
+@keyframes gentle-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+.game-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:16px}
+#world{width:100%;height:auto;display:block;border-radius:16px;border:3px solid #b8a4c8;background:#b9d9d0;image-rendering:pixelated;touch-action:none}
+.hint{font-size:.92rem;color:#806c7f;line-height:1.5}
+.storybox{background:#fff;border:2px dashed #e6b8c8;border-radius:16px;padding:14px;min-height:130px}
+.storybox p{margin:6px 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.memory{background:white;border:2px solid #efd6df;border-radius:16px;padding:10px;text-align:center}
+.photo{height:115px;border-radius:12px;background:linear-gradient(135deg,#f8dce5,#d9c9f3);display:grid;place-items:center;font-size:2.6rem;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.memory small{display:block;margin-top:7px;color:#806c7f}
+input[type=file]{max-width:100%;font-size:.8rem;margin-top:7px}
+.date-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.date-card{background:#fff;border-radius:16px;padding:14px;border:2px solid #efd6df}
+.big-scene{min-height:230px;border-radius:16px;background:linear-gradient(#292d57 0%,#6e6491 58%,#e7b9c5 100%);position:relative;overflow:hidden;display:grid;place-items:center;color:white;font-size:3rem}
+.big-scene:before{content:"✦  ·  ✧     ✦     ·    ✧";position:absolute;top:18px;left:10%;font-size:1rem;color:#fff3d6}
+.big-scene:after{content:"";position:absolute;bottom:0;left:0;right:0;height:48px;background:#526b68;border-top:5px solid #8da69a}
+.cats{z-index:1;letter-spacing:8px;filter:drop-shadow(0 4px 0 #473b58)}
+.quiz label{display:block;background:#fff;border:2px solid #efd6df;padding:10px;border-radius:12px;margin:8px 0;cursor:pointer}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px}
+.quiz-dots{display:flex;gap:5px}
+.quiz-dots i{width:10px;height:10px;border-radius:50%;background:#efd6df}
+.quiz-dots i.done{background:#c69bb8}.quiz-dots i.now{background:#f2b8c8;box-shadow:0 0 0 3px #f8dce5}
+.quiz-q{font-weight:800;color:#63475f;line-height:1.45;margin:8px 0 10px}
+.quiz-opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #efd6df;box-shadow:none;margin:7px 0;padding:10px 12px;font-weight:700}
+.quiz-opt:active{transform:none;box-shadow:none}
+.quiz-opt:disabled{cursor:default}
+.quiz-opt.right{background:#e3f4ea;border-color:#9fd2b4}
+.quiz-opt.wrong{background:#fbe6ec;border-color:#e3a3b7}
+.quiz-feedback{min-height:3.2em;line-height:1.5;color:#7a627a;margin:8px 0}
+.quiz-end{text-align:center;padding:6px 0}
+.quiz-end .score{font-size:2.2rem;font-weight:900;color:#684b64}
+.big-scene{min-height:270px;transition:background .5s}
+.cats{animation:gentle-bob 3s ease-in-out infinite}
+.cat-bubble{position:absolute;top:42px;left:50%;transform:translateX(-50%);width:min(90%,440px);background:#fffdfb;color:#63475f;border-radius:16px;padding:10px 14px;font-size:.95rem;line-height:1.45;text-align:center;font-weight:700;z-index:2;box-shadow:0 3px 0 #0003}
+.scene-deco{position:absolute;bottom:58px;left:0;right:0;text-align:center;font-size:1.5rem;letter-spacing:10px;z-index:1}
+.date-card .dateChoice{margin:6px 6px 0 0}
+.dateChoice.visited{background:#d9c9f3;box-shadow:0 3px 0 #b6a0d8}
+.quiz-voucher{background:#fff8e1;border:2px dashed #d7ad55;border-radius:14px;padding:12px;margin:12px 0}
+.quiz-voucher .code{font-size:1.6rem;font-weight:900;letter-spacing:3px;color:#89651c;margin:4px 0}
+@media(prefers-reduced-motion:reduce){.cats,.bouquet,.fx-rays,.gacha-machine.rumble{animation:none}}
+.gacha-result{position:relative}
+.pull-button{transition:transform .12s}
+.fx-p{position:absolute;left:50%;top:50%;pointer-events:none;z-index:3;animation:fx-fly 1s ease-out forwards}
+@keyframes fx-fly{from{opacity:1;transform:translate(-50%,-50%) scale(.4)}to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2)}}
+.fx-legend{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:radial-gradient(circle,#3a2a10f0,#0d0816f5);animation:fx-in .3s both}
+.fx-legend.out{animation:fx-out .35s both}
+.fx-legend:after{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:fx-flash .7s 1.15s both}
+.fx-rays{position:absolute;width:170vmax;height:170vmax;border-radius:50%;background:repeating-conic-gradient(#ffd76a38 0 6deg,transparent 6deg 18deg);animation:fx-spin 8s linear infinite,fx-in 1.2s both}
+.fx-capsule{position:relative;font-size:5.5rem;animation:fx-shake 1.15s forwards,fx-pop .5s 1.15s forwards}
+.fx-text{position:absolute;bottom:22%;font-size:clamp(2rem,8vw,3.4rem);font-weight:900;letter-spacing:4px;color:#ffe08a;text-shadow:0 0 18px #ffbd3a,0 0 40px #ff9d2e;opacity:0;animation:fx-text .7s 1.25s both}
+@keyframes fx-in{from{opacity:0}to{opacity:1}}
+@keyframes fx-out{to{opacity:0}}
+@keyframes fx-spin{to{transform:rotate(360deg)}}
+@keyframes fx-flash{0%{opacity:0}30%{opacity:.95}100%{opacity:0}}
+@keyframes fx-shake{0%{transform:scale(.5) rotate(0)}20%{transform:scale(.8) rotate(-14deg)}40%{transform:scale(1) rotate(14deg)}60%{transform:scale(1.2) rotate(-18deg)}80%{transform:scale(1.4) rotate(18deg)}100%{transform:scale(1.7) rotate(0)}}
+@keyframes fx-pop{to{transform:scale(3);opacity:0}}
+@keyframes fx-text{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.fx-boom{position:fixed;inset:0;z-index:50;pointer-events:none;background:#fff;animation:fx-flash .8s both}
+.gacha-machine.rare-glow{box-shadow:0 8px 0 #c89ab5,0 0 28px 6px #9fe0bd}
+.gacha-result.rare-pop{animation:rare-pop .8s ease-out}
+.gacha-result.legend-pop{animation:legend-pop 1.2s ease-out}
+@keyframes rare-pop{0%{box-shadow:0 0 0 0 #7fd1a5bb;transform:scale(.96)}60%{box-shadow:0 0 0 18px #7fd1a500;transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes legend-pop{0%{box-shadow:0 0 0 0 #ffc94dcc;transform:scale(.94)}50%{box-shadow:0 0 0 26px #ffc94d00,0 0 40px 10px #ffd76a;transform:scale(1.04)}100%{transform:scale(1)}}
+.gacha-machine.rumble{animation:rumble .25s infinite}
+@keyframes rumble{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px) rotate(-.4deg)}75%{transform:translate(2px,-1px) rotate(.4deg)}}
+.gacha-machine.boom-shake{animation:rumble .08s 8}
+.gacha-machine.broken{filter:grayscale(.85) brightness(.85)}
+.day-one-photo{margin:20px auto 0;max-width:340px;transform:rotate(-1.5deg)}
+.photo-frame{position:relative;background:#fffdfb;border:2px solid #efd6df;border-radius:6px;padding:10px 10px 28px;box-shadow:0 6px 0 #ead4dc;min-height:220px;display:grid;place-items:center}
+.photo-frame img{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:3px}
+.photo-missing{display:none;color:#a47c98;font-weight:800;padding:60px 10px}
+.photo-frame.missing img{display:none}
+.photo-frame.missing .photo-missing{display:block}
+.letter{background:#fffdf8;border:2px solid #e7c9a8;border-radius:8px;padding:22px;line-height:1.8;max-width:700px;margin:14px auto;box-shadow:5px 6px 0 #ead9c9}
+.letter h2{text-align:center;font-family:Georgia,serif}
+.footer{text-align:center;color:#987e91;font-size:.8rem;padding:18px}
+@media(max-width:700px){.game-layout,.date-grid{grid-template-columns:1fr}.wrap{padding:10px}.panel{padding:12px}}
+.dev-reset{
+  position:fixed;
+  right:16px;
+  bottom:14px;
+  z-index:100;
+  font-size:.7rem;
+  padding:7px 11px;
+  opacity:.65;
+  background:#e9e5e8;
+  color:#8f8490;
+  box-shadow:0 2px 0 #d6cfd5;
+}
+.dev-reset:hover{opacity:1}
+
+.music-player{
+  position:fixed;
+  left:14px;
+  bottom:14px;
+  z-index:90;
+  width:min(310px,calc(100vw - 28px));
+  background:#fff8ed;
+  border:2px solid #ead4dc;
+  border-radius:18px;
+  padding:12px;
+  box-shadow:0 5px 15px #49384b22;
+  color:#684b64;
+}
+.music-title{
+  font-size:.8rem;
+  font-weight:900;
+  margin-bottom:8px;
+  cursor:grab;
+  user-select:none;
+  touch-action:none;
+}
+
+.music-title:active{
+  cursor:grabbing;
+}
+
+
+.music-buttons{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:5px;
+}
+.music-buttons button{
+  padding:7px 3px;
+  font-size:.72rem;
+  background:#f5e5ee;
+  box-shadow:0 2px 0 #dfc3d1;
+}
+.music-buttons button.active{
+  background:#d9c9f3;
+  box-shadow:0 2px 0 #b6a0d8;
+}
+.music-controls{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-top:10px;
+}
+.music-controls button{
+  padding:6px 10px;
+  font-size:.8rem;
+}
+.music-controls input{
+  flex:1;
+  min-width:0;
+  accent-color:#c18caf;
+}
+.music-status{
+  font-size:.68rem;
+  color:#987e91;
+  margin-top:7px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+@media(max-width:480px){
+  .music-player{width:245px}
+}
+
+.music-seek{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:9px;
+  font-size:.68rem;
+  color:#987e91;
+}
+
+.music-seek input{
+  flex:1;
+  min-width:0;
+  accent-color:#c18caf;
+  cursor:pointer;
+}
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div style="font-size:2rem">🐾 💗 🐾</div>
+  <h1>Moni turns into a Cat</h1>
+<p class="subtitle">Loe bab erm fyi dis is a small cat-themed anniversary website na ginawa ko (crammed) for none other than <span class="rainbow-text">THE GREATEST MONI-JEFF 4-DAY ANNIVERSARY FIESTA</span> first ever implemented in this world ngl fr (we should patent ts or sumting 🥀).</p></header>
+<nav class="tabs" aria-label="Anniversary chapters">
+  <div class="tab-item"><span class="tab-date">Dec 18</span><button class="active" data-tab="day1">Day 1 - The First Surprise</button></div>
+  <div class="tab-item"><span class="tab-date">Dec 19</span><button class="locked-tab" data-locked-day="2" aria-label="Locked anniversary surprise">🔒 Day 2 - ???</button></div>
+  <div class="tab-item"><span class="tab-date">Dec 20</span><button class="locked-tab" data-locked-day="3" aria-label="Locked anniversary surprise">🔒 Day 3 - ???</button></div>
+  <div class="tab-item"><span class="tab-date">Dec 21</span><button class="locked-tab" data-locked-day="4" aria-label="Locked anniversary surprise">🔒 Day 4 - ???</button></div>
+
+</nav>
+
+<!-- CAT MUSIC PLAYER -->
+<div class="music-player">
+  <div class="music-title">🐱 Meowni's Music Player</div>
+
+  <div class="music-buttons">
+    <button data-song="0">Day 1 🌷</button>
+    <button data-song="1">Day 2 🎮</button>
+    <button data-song="2">Day 3 🌙</button>
+    <button data-song="3">Day 4 💌</button>
+  </div>
+
+<div class="music-controls">
+  <button id="musicToggle">▶ Play</button>
+  <span>🐱</span>
+  <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="Music volume">
+</div>
+
+<div class="music-seek">
+  <span id="musicCurrentTime">0:00</span>
+  <input id="musicSeek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek music">
+  <span id="musicDuration">0:00</span>
+</div>
+
+  <div class="music-status" id="musicStatus">
+    Pick a song for our little adventure.
+  </div>
+
+  <audio id="anniversaryAudio" preload="none"></audio>
+</div>
+
+<div class="lock-backdrop hidden" id="lockDialog" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-dialog">
+    <button class="lock-close" id="closeLock" aria-label="Close password dialog">×</button>
+    <div class="lock-icon">🔐</div>
+    <p class="lock-kicker">Whoops wait lang maem</p>
+    <h2 id="lockTitle">DIS IS SUM DLC TYPA SHI</h2>
+    <p class="lock-copy">To access you must input the greatest password of all tym 💗</p>
+    <div class="hint-card">
+      <span>YOUR HINT</span>
+      <p id="lockHint"></p>
+    </div>
+    <form id="passwordForm">
+      <label class="sr-only" for="chapterPassword">Password</label>
+      <input id="chapterPassword" type="text" placeholder="Enter the secret password..." autocomplete="off" spellcheck="false">
+      <p class="lock-error" id="passwordError" aria-live="polite"></p>
+      <button type="submit" class="unlock-button">Unlock surprise ✨</button>
+    </form>
+  </div>
+</div>
+
+<section id="day1" class="panel day-one">
+  <div class="day-one-inner">
+    <h2>Day 1 - The First Surprise 💐</h2>
+    
+    <div class="day-one-story">
+      <p class="story-kicker">🐾 CHAPTER 1 · THE BEGINNING</p>
+      <p>Once upon a time, in a world not too far from where Chris Evans said the forbidden word in Doomsday, there lived a very special girl named Moni.</p>
+
+      <p>One ordinary day of reviewing sum archi stuffz, something magical happened. She woke up with tiny cat ears, a fluffy tail, and an uncontrollable urge to MEW. Meow?! She had officially begun her transformation into a cat! jiisas christ</p>
+
+      <p>But wait, before the start of every great adventure, there has to be a little boost of positive pspspspsps vibes along the way.</p>
+
+      <p>And so, before her journey could begin, a tall, aura-farmer, and not-a-gay-man appeared before her and prepared her very first surprise.</p>
+
+      <p>A little something to remind her that she's loved, appreciated, and paw-sitively special (ba-dum-tss).</p>
+
+      <p class="story-ending"> Pspspspspsp meowni 🌷🐾</p>
+    </div>
+
+    <div class="bouquet-scene" aria-label="A sweet bouquet of flowers">
+      <span class="sparkle sparkle-one">✦</span>
+      <span class="sparkle sparkle-two">✧</span>
+      <span class="bouquet">💐</span>
+      <span class="sparkle sparkle-three">♡</span>
+    </div>
+    <div class="day-one-note">
+      <p class="note-greeting">Hi bab! 💗</p>
+      <p>Sana na-enjoy mo ’yung mini surprise, hehe. Gusto ko lang i-start ’yung four-day fiesta anniversary celebration natin with this, hehehe.</p>
+      <p>Consider these flowers (hopefully okay pa sila at this point at hindi pa wilted) a tiny reminder that you’re loved, appreciated, and always worth celebrating. Here’s to four little days of surprises and, most importantly, to us. 🐾</p>
+      <p class="note-signoff">Sincerely i'm yours bbygirl,<br><strong>Jeff</strong></p>
+    </div>
+    <figure class="day-one-photo">
+      <div class="photo-frame"><img src="day1-photo.jpg" alt="A photo for Day 1"><span class="photo-missing">📷 Photo goes here</span></div>
+    </figure>
+    <p class="day-one-foot">P.S. May mga tab dyan na need ng password, pero I think makukuha mo naman ’yan. I suggest na maghintay ka muna until Day 2, Day 3, and Day 4 bago i-open, hehe.</p>
+  </div>
+</section>
+
+<section id="day2" class="panel hidden">
+  <div class="gacha-heading">
+    <p class="gacha-kicker"> Gacha Minigame lul </p>
+    <h2> The Doomsday Gawkcha 3000 </h2>
+    <p> Loe bab basically magpull ka ng capsule and hopefully maging happy ka sa kung ano makuha mo hehe. There are 40 to collect hehe have fun!!</p>
+  </div>
+
+  <div class="gacha-layout">
+    <aside class="inventory-panel">
+      <h3>🎒 Gawkcha collection</h3>
+      <p class="hint" id="invCount"></p>
+      <div class="inv-grid" id="invGrid"></div>
+      <p class="hint">Tap a collected capsule to view it again.</p>
+    </aside>
+    <div class="gacha-main">
+      <div class="gacha-machine">
+        <div class="machine-top">
+          <span class="machine-label">MONI'S GAWKCHA CAPSULES</span>
+          <div class="machine-window">
+            <div class="capsule-ball" id="capsuleBall"><span>?</span></div>
+            <div class="capsule-ball small-ball ball-left">💗</div>
+            <div class="capsule-ball small-ball ball-right">✨</div>
+          </div>
+          <div class="machine-display">ONE PULL = $1</div>
+        </div>
+        <div class="machine-base">
+          <div class="machine-slot"> 💲 Insert Dollar Below 💲 </div>
+          <button id="pullGacha" class="pull-button">Pull a capsule · $1</button>
+          <p class="hint" id="pityHint" style="margin:12px 0 0"></p>
+        </div>
+        <div class="machine-lever" aria-hidden="true"><span></span><i></i></div>
+      </div>
+      <div class="gacha-result storybox" id="gachaResult" aria-live="polite">
+        <b>Ready to pull my good maem?</b>
+        <p> Pull the lever and see what you get :^) 🐾</p>
+        <p> *NO REFUNDS* </p>
+      </div>
+      <p class="hint gacha-footnote">Your starting balance is $10 in-game.</p>
+      <div class="rarity-legend" aria-label="Capsule legend">
+        <b>LEGEND</b>
+        <ul>
+          <li><span class="legend-dot normal"></span><div><b>Normal Coupons:</b> <span> Some random adhd/unhinged thoughts/reasons why I love you.</span></div></li>
+          <li><span class="legend-dot rare"></span><div><b>Rare Coupons:</b> <span> Little coupons you can redeem with me in real life :D 💌</span></div></li>
+          <li><span class="legend-dot legendary"></span><div><b>Legendary Coupons:</b> <span> Legendary type-shi photos of mankind.</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <aside class="voucher-panel">
+      <div class="voucher-header">
+        <span>💌</span>
+        <div>
+          <h3>Redeem a voucher code</h3>
+          <p class="hint">Got a secret code? Enter it here to add sum dollars! :D</p>
+        </div>
+      </div>
+      <div class="balance-card">
+        <span>YOUR BALANCE</span>
+        <strong id="gachaBalance">$10</strong>
+        <small> Dollars </small>
+      </div>
+      <form id="voucherForm">
+        <label for="voucherInput">Voucher code</label>
+        <input id="voucherInput" type="text" placeholder="Enter your secret code..." autocomplete="off" spellcheck="false">
+        <button type="submit" class="voucher-button">Redeem code ✨</button>
+        <p id="voucherMessage" class="voucher-message" aria-live="polite"></p>
+      </form>
+      <div class="voucher-note">
+        <b>How it works</b>
+        <p>Each voucher code can only be used once (Stop wid da biblical level of greed maem). </p>
+        <p> You can ask the following people for some vouchers my good man: </p>
+        
+        <ol>
+        <li>Me :^)</li>
+        <li>Euf</li> 
+        <li>Alfie</li>
+        <li>Gela10</li>
+        <li>Chu</li>
+        <li>Ako ulet :D </li>
+        </ol>
+
+
+      </div>
+      <div class="voucher-history" id="voucherHistory">
+        <b>Voucher status</b>
+        <p class="hint">No vouchers redeemed yet.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="day3" class="panel hidden">
+  <h2>Day 3 - Date night 🌙</h2>  
+
+<div class="day-one-story">
+  <p class="story-kicker">🐾 CHAPTER 3 · THE MEETING</p>
+
+  <p>Three days into being a cat, Meowni had learned a few important things. One: by cat logic, boxes outside the real world are always superior to a loving functional home. Two: meowing randomly when there are people around attracts chances of them giving food :D and lastly, Three: sleeping for 16 hours is considered a productive day..</p>
+  <p>That night, she was sitting on a wall under a very big moon, minding her own business and definitely not waiting for anyone. (She was waiting for someone.)</p>
+  <p>Then she heard it from somewhere behind her. <i>Meow. (in a deep meow meow voice)</i></p>
+  <p>She turned around, and out of the shadows strutted a tall black cat. He was in full aura-farming mode: slow walk, dramatic pause, the wind even helped a little bit. It would have been perfect… if he hadn’t slipped and fallen face-first into a flower pot.</p>
+  <p>Meowni laughed so hard she almost forgot that she has a class today at 12 pm at mEow-Design.</p>
+  <p>The black pogi cat lifted his head out of the flowers. “…Erm loe bab.. Pretend you didn’t see that. Sorry I’m late babygirl, it took me a while to get here.” (Nagtubol muna sa gedli before mag aurafarm mb)</p>
+  <p>But he hadn’t come empty-pawed. Behind him sat a bowl of hototay, still warm. Two cats, one bowl, no spoons.. They figured it out. There was soup on their whiskers and nobody said a thing. It was the best soup meal of all time amen.</p>
+  <p>Afterwards, he didn’t say anything cool. He just sat next to her, his tail curled around hers. Meowni looked at the moon, then at him, and thought: <i>"dat was sum good faken hototay"</i></p>
+  <p class="story-ending">And that’s how the first cat date began. Pick a spot below and listen in. 🌙🐾</p>
+
+</div>
+  <div class="big-scene" id="dateScene">
+    <div class="cat-bubble" id="catBubble" aria-live="polite">Two cats with tomfoolery in mind. Time to pick a spot below. 🐾</div>
+    <div class="cats">🐈　🐈‍⬛</div>
+    <div class="scene-deco" id="sceneDeco">✦ ✧ ✦</div>
+  </div>
+  <div class="date-grid" style="margin-top:14px">
+    <div class="date-card">
+      <h3>Pick the date spot 🗺️</h3>
+      <p class="hint" id="dateStatus">Tap a spot to see what the cats get up to. Tap it again for more gossip.</p>
+      <button class="dateChoice" data-date="movie">🍿 Movie night</button>
+      <button class="dateChoice" data-date="stargaze">✨ Stargazing</button>
+      <button class="dateChoice" data-date="picnic">🍓 Moonlit picnic</button>
+      <button class="dateChoice" data-date="game">🎮 Game night</button>
+      <button class="dateChoice" data-date="snacks">🍲 Late-night snacks</button>
+    </div>
+    <div class="date-card quiz" id="quizCard">
+      <h3>Quizbee: how well do you know us? 💌</h3>
+      <p class="hint">Get a perfect score and the aura-farmer cat will hand over a secret voucher. 👀</p>
+      <div class="quiz-meta"><span class="hint" id="quizCount"></span><div class="quiz-dots" id="quizDots" aria-hidden="true"></div></div>
+      <div id="quizBody"></div>
+    </div>
+  </div>
+</section>
+
+<section id="day4" class="panel hidden">
+  <h2>Day 4 - A letter from me to you ❤️</h2>
+<div class="day-one-story">
+  <p class="story-kicker">🐾 CHAPTER 4 · THE FINAL CHAPTER</p>
+
+  <p>The moon was getting tired, and the sky was turning soft and pink. Meowni’s tail was still curled around his. She wasn’t in any hurry to be anything else.</p>
+
+  <p>But the black aura-farmer cat cleared his throat. "Bab, before the sun comes up, I need to give you two things."</p>
+
+  <p>The first was a tiny glass bottle with a ribbon and a label in very questionable and ugly-ass handwriting: <i>"DRINK ME. Turns you back into a human. Not poison. Probably not poison. (It’s not poison.)"</i> It sparkled. It smelled suspiciously like patis. He swore that was a coincidence.</p>
+
+  <p>The second was an envelope. He pushed it toward her with one paw, suddenly very interested in the floor. For a cat who had just fallen into a flower pot with full confidence, he looked very, very nervous.</p>
+
+  <p>"I wrote this for you," he mumbled. "Read it first. The potion can wait a minute kapeng-mainet."</p>
+
+  <p>So Meowni took the envelope in both paws and held it close. It felt warm.</p>
+
+  <p class="story-ending">The final chapter begins with one little envelope. 💌🐾</p>
+</div>  <div style="text-align:center"><button id="openLetter">Open the little envelope 💌</button></div>
+  <article class="letter hidden" id="letter">
+    <h2>To my Moni,</h2>
+    <p>Happy 1st anniversary bab. ❤️</p>
+    <p>I made this tiny world because I wanted to give you something that came from me - something you can explore, smile at, and keep. Also take note I'm not expecting anything in return this is just a hobby I had a time to spare coz i'm unemployed now WAHAHAHA</p>
+    <p>Even when we're far apart, I love that we still get to make memories in our own little ways :^). Thank you for being part of my days, for the laughs, the late night vid calls, the non-sensical and definitely meaningful conversations, and all the little things that make us <i>us</i>.</p>
+    <p>I hope we get to do all the things we've talked about someday and make a lifetime of memories :D</p>
+    <p>For now, here's one small reminder: that no matter the distance, I'm always cheering and rooting for you.</p>
+    <p>Here's to us, and to many more adventures. I love you babi. ❤️</p>
+    <p style="text-align:right">Always sincerely yours,<br><b>Jeff The Cat</b></p>
+    <div class="day-one-story">
+
+  <p class="story-kicker">🐾 EPILOGUE</p>
+
+  <p>Meowni read the letter twice. Cat paws are terrible for wiping tears, so mostly she just smudged them around. The black cat pretended to be very busy staring at the moon. *Whistles*</p>
+
+  <p>Then she drank the potion in one gulp. (Verdict: tasted like hototay. Slightly like patis) POOF! Glitter, a tiny explosion.</p>
+
+  <p>When the glitter finally settled, Meowni was human again. The black cat looked at her, then at the empty potion bottle. "Well, that was one interesting adventure." Meowni giggled and reached for his paw. And just like that, the two cats' little adventure came to an end. But they still had plenty of places to go, food to eat, games to lose, and memories to make together.</p>
+  <p>Meowni looked at the black aura-farmer cat and asked, "Don't you want to turn back, too?" He glanced at the empty potion bottle, then back at her. "Maybe... pwede ba mamaya na?! hail mary full of grace.." Ricci Rivero scratches his nose for some reason somewhere in dis universe.</p>
+  <p class="story-ending">Happy 1st anniversary, bab. This is the end of the 1st anniversary fiesta, but not of our story. Let's continute that in real life. 🌙🐾</p>
+</div>
+  </article>
+</section>
+<!-- DEV RESET -->
+<button id="devReset" class="dev-reset">🐾 Reset 🐾</button>
+</div>
+
+
+<script>
+const tabs=[...document.querySelectorAll('.tabs button')];
+const lockDialog=document.getElementById('lockDialog');
+const passwordForm=document.getElementById('passwordForm');
+const passwordInput=document.getElementById('chapterPassword');
+const passwordError=document.getElementById('passwordError');
+const lockHint=document.getElementById('lockHint');
+const progressStorageKey='monisLittleCatAdventure_unlockedChapters';
+const chapterSecrets={
+  2:{password:'hototay',hint:'My favourite soup during my stay sa Tugue nung April 2026.',label:'Day 2 - Smol Minigame'},
+  3:{password:'tuguegashirt',hint:'What do I call my shirt galing sa Tugue?',label:'Day 3 - Quizbee'},
+  4:{password:'moni',hint:"Pinaka-love ko sa buong multiverse (kasali yung universe na nag N-word si Chris Evans sa Doomsday) - Four Letters",label:'Day 4 - Letter'}
+};
+let pendingChapter=null;
+const unlockedChapters=new Set();
+
+
+
+function showChapter(tabName){
+  tabs.forEach(x=>x.classList.toggle('active',x.dataset.tab===tabName));
+  document.querySelectorAll('section.panel').forEach(s=>
+    s.classList.toggle('hidden',s.id!==tabName)
+  );
+
+  const chapterNumber = Number(tabName.replace('day','')) - 1;
+
+  // Only change music when moving forward to a new chapter
+  if(chapterNumber > currentSong && chapterNumber < songs.length){
+    selectSong(chapterNumber);
+  }
+}
+
+
+function saveProgress(){
+  try{
+    localStorage.setItem(progressStorageKey,JSON.stringify([...unlockedChapters]));
+  }catch(error){
+    console.warn('Could not save anniversary progress in this browser.',error);
+  }
+}
+function revealChapterButton(chapter){
+  const button=document.querySelector('.locked-tab[data-locked-day="'+chapter+'"]');
+  if(!button)return;
+  button.textContent=chapterSecrets[chapter].label;
+  button.classList.remove('locked-tab');
+  button.removeAttribute('data-locked-day');
+  button.setAttribute('data-tab','day'+chapter);
+  button.setAttribute('aria-label',chapterSecrets[chapter].label);
+  button.addEventListener('click',()=>showChapter('day'+chapter));
+}
+function restoreProgress(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(progressStorageKey)||'[]');
+    if(!Array.isArray(saved))return;
+    saved.forEach(value=>{
+      const chapter=Number(value);
+      if(Object.prototype.hasOwnProperty.call(chapterSecrets,chapter)){
+        unlockedChapters.add(chapter);
+        revealChapterButton(chapter);
+      }
+    });
+  }catch(error){
+    console.warn('Could not restore anniversary progress from this browser.',error);
+  }
+}
+tabs.forEach(b=>{
+  if(b.dataset.tab)b.addEventListener('click',()=>showChapter(b.dataset.tab));
+});
+
+function openLock(chapter){
+  pendingChapter=chapter;
+  lockHint.textContent=chapterSecrets[chapter].hint;
+  passwordInput.value='';
+  passwordError.textContent='';
+  lockDialog.classList.remove('hidden');
+  setTimeout(()=>passwordInput.focus(),50);
+}
+function closeLock(){
+  lockDialog.classList.add('hidden');
+  pendingChapter=null;
+}
+document.querySelectorAll('.locked-tab').forEach(b=>b.addEventListener('click',()=>{
+  const chapter=Number(b.dataset.lockedDay);
+  if(unlockedChapters.has(chapter)){
+    showChapter('day'+chapter);
+  }else{
+    openLock(chapter);
+  }
+}));
+document.getElementById('closeLock').addEventListener('click',closeLock);
+lockDialog.addEventListener('click',e=>{if(e.target===lockDialog)closeLock()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lockDialog.classList.contains('hidden'))closeLock()});
+passwordForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(pendingChapter===null)return;
+  const entered=passwordInput.value.trim().toLowerCase();
+  if(entered===chapterSecrets[pendingChapter].password){
+    const chapter=pendingChapter;
+    unlockedChapters.add(chapter);
+    saveProgress();
+    revealChapterButton(chapter);
+    closeLock();
+    showChapter('day'+chapter);
+  }else{
+    passwordError.textContent="Hmm, that's not it bab. Try again! 💗";
+    passwordInput.select();
+  }
+});
+
+// Restore previously unlocked chapters when Moni opens or refreshes the game.
+restoreProgress();
+// Day 2: Reasons I Love You Gacha + voucher wallet.
+const gachaStorageKey='monisLittleCatAdventure_gachaWallet';
+const voucherCodes={
+  'jeff pogi':{amount:5,description:'Jeff The Pogi'},
+  'alfiecyanballs':{amount:5,description:'Alfie The Gay'},
+  'eufgoated':{amount:5,description:'Euf The Goat'},
+  'gela10theshark':{amount:5,description:'Gela10 The Bieber'},
+  'paldo':{amount:5,description:'Paldo (Perfect Quizbee score sheeshables)'},
+  'ratthew':{amount:5,description:'Ratthew'}
+};
+const RARITY={
+  l:{rarity:'✦ LEGENDARY ✦',weight:3,icon:'🌟',cls:'legendary'},
+  r:{rarity:'RARE COUPON',weight:6,icon:'🎟️',cls:'rare'},
+  u:{rarity:'UNCOMMON',weight:12,icon:'🧸',cls:'uncommon'},
+  c:{rarity:'COMMON',weight:20,icon:'💗',cls:'common'}
+};
+// EDIT YOUR CAPSULES HERE. Format: [rarity, title, message, optional image file]
+// rarity: l = legendary, r = rare coupon, u = uncommon, c = common. Keep 40 in total (= $40 of pulls).
+// Legendary photos: put legendary1.jpg ... legendary5.jpg in the same folder as this file, or change the names below.
+const rawRewards=[
+  ['l','LEGENDARIEST: GAWKCHA 3000 Special #1','You pulled the rarest capsules of all time! ✨ The Moni Lisa ✨ Grants +999999 to all of your stats now and for 2027 and beyond!','raremonilisa.jpg'],
+  ['l','LEGENDARY: EY Mandatory Pic Myth #2','Wahahahha meron pala ako pic dito lul kala ko di ako nakapa pic before ako mag resign lamafaw (Also grants +99999 Strength)','rare1.jpg'],
+  ['l','LEGENDARY: Sukuna ng Kahirapan #3','Oi oi oi baaakaaaa yowaimo (Grants +99999 Sorcery)','rare2.jpg'],
+  ['l','LEGENDARY: Malayan Wanker Rare Selfie of Mankind #4','One of the rarest selfie known to mankind said to grant infinite luck to those who sees it. (+999999 luck). ','rare3.jpg'],
+  ['l','LEGENDARY: Pixel Moni #5','Loe this is you :D congratulations u pulled urself (Grants +99999 Charisma) 💗','PixelMoni.jpg'],
+  ['r','TIME-OUT VOUCHER','Redeem this for a time-out voucher from a Ragebaiting Jeff The Dog. Infinite Redeemables. --> u rn 💆‍♀️'],
+  ['r','HUG-BALAHAP VOUCHER 🫂',"Redeem this for one of the greatest LDR or IRL hugs of all time. Can be claimed in person or in call. Infinite Redeemables. 🫂🫂🫂🫂🫂🫂🫂🫂🫂🫂"],
+  ['r','BAB-NUOD-TAU VOUCHER','Redeem this for one movie night where you choose any movie my good maem "even the brick?- eveeeen the brick". Infinite Redeemables. However, Daily Limit: 1 coz im faken old (depends sa mood siguro wahaha)🍿'],
+  ['r','BAB-LARO-TAU VOUCHER',"Redeem this for one game night where you pick the game. Infinite Redeemables 🎮"],
+  ['r','HOTOTAY VOUCHER','Redeem this for a date sa greatest hotel of tuguegarao of mankind --> bowl of hototay <-- the next time pumunta ako sa tugue (yes dats right madame miss ko na yan :<). 🍲'],
+  ['r','LATE-NIGHT CALL','Redeem this for one long late-night call where you have all of me and I will lend you an ear. Infinite Redeemables 📞'],
+  ['u','My OG Duo','Different places, same team. I love having you as my player two babi hehe love u 💗. 🎮'],
+  ['u','Trip to Memory Lane','Imaginin mo pagod na pagod ka sa work to the gusto mo na mag resign kasi nagiging toxic na work environment and then your faken ka-talking stage sends u sumting to cheer u up aweeeee. Also the sumting: PATIS. Jiisaasss faken christ babi first genuine tampo ko yun WAHAHAHAHAHA mwa'],
+  ['u','April 1','April 1 turned out to be one of the chaotic days that ever happened to me and you still came out on top of that WAHAHHAA. The greatest incident of mankind fr. 💗'],
+  ['u','Tugue trip','Haysss miss ko na yung time natin sa tugue together huhuh. I will always cherish it forever hehe i nid sum moar pancit plz. 🐾'],
+  ['u','Same sky','Bab kahit magkalayo tayo, same sky pa rin naman tayo hehe. Minsan napapatingin ako sa langit and naiisip kita. Iniisip ko "siguro kumakaen un rn ng tae" idk random thoughts ig. ✨'],
+  ['u','Bucket List','Excited na ako sa mga someday natin bab like mag accomplish bucket list together. Idk the thought of it like dates, playing games together, random gala, and just doing boring everyday things with you makes me feel like I want to live again. I wanna experience all of it with u :> 🗓️'],
+  ['u','Goodnight thought','Isa sa mga favorite thoughts ko before ako mag sleep recently is that how andami na nangyare satin and that despite everything that has happened, I still get to love you and be loved by you. Thank you for being you babi. 🌙'],
+  ['u','Cheering section','Bab just so u know, kahit anong mangyari, number one fan mo ako always oki? I am always rooting for u. 📣'],
+  ['u','Shower Thoughts #1','Bab if nalaman ko kumakain ka ng tae, idk ang honest reaction ko talaga mag gagag ako forever and ever amen though we can make arrangements naman to make it work :D love u also pls dont eat shiet (or rather sana di totoo coz im gonna kms).'],
+  ['u','Shower Thoughts #2','Bab if naging worm ka for sum rzn, siguro magiging early bird ako hehehe wink wink. 🪱'],
+  ['c','Reason #1: My favorite yapper','I genuinely love hearing about you yapping whatever is going on about your day/ganaps. Kahit random stuffs pa yan hehe (Also bab if ever nag didisassociate ako u just have to get my attention tho nakikinig naman ako mostly WAHAHAHA i promise it may have something to do wid my faken adhd).'],
+  ['c','Reason #2: Your laugh','HAHAHAHA lam mo ba bab? I love making you laugh. Parang naging goal ko na siya to make you laugh everyday kahit ang corny q minsan huhuh im gay'],
+  ['c','Reason #3: My daily dose of Moni','I like having you around, kahit wala naman tayong ginagawa. Kahit call lang habang busy sa kanya-kanyang bagay. Your presence heals my soul in ways I cannot explain. mwa 💗'],
+  ['c','Reason #4: Your weirdness','I love that we can be absolute weirdos together. Walang hiya-hiya, walang judgment. Just two questionable individuals in love.'],
+  ['c','Reason #5: My favorite notification','Dunno if corny to pero kahit anong ginagawa ko, I still get excited when your name pops up sa notif bar. Kahit patis pa yan or wat u doughnut'],
+  ['c','Reason #6: Your little updates','I love hearing about your day. Yung mga random kwento, chismis, reklamo, everything even the brick? -ESPECIALLY the brick'],
+  ['c','Reason #7: My favorite companion sa everything','I love that I get to experience life with you kahit short lang minsan pagsasama natin irl. You are my favorite companion in everything, bab.'],
+  ['c','Reason #8: Your kulet','Ang hyper and kulit mo talaga minsan. WAHAHAHAHA anyway, please never stop. I would probably miss it too much.'],
+  ['c','Reason #9: Food adventures','I love that there is always something to eat or somewhere to eat everytime nagsasama tayo. Here is to more foodtrips bab hehe'],
+  ['c','Reason #10: Sleeping Vid Call','Wahahahaha funny bab kapag nakakatulog ka sa call minsan. Though I love that I get to see you sleep bab. It makes me feel like comfortable ka sa akin hehe love u'],
+  ['c','Reason #11: Our nonsense convos','The fact that we can have the most stupid conversation and still understand each other is one of my favorite things about us HAHAHSHSHS autism core'],
+  ['c','Reason #12: My safe person','I love that I can be myself around you. Even the embarrassing, clingy, dramatic, and slightly concerning versions of me. Thank you for accepting me for who I am, babi. 🫂'],
+  ['c','Reason #13: Your little victories','I love seeing you get excited when something goes your way kahit small win lang yan, I wanna celebrate it with you.'],
+  ['c','Reason #14: My favorite posacat','Out of all the people I could bother every single day, I am very glad it is you. muhehehehe.'],
+  ['c','Reason #15: Our memories','Alam mo bab everytime nalulungkot ako or what or pag nawawalan ako ng hope sa mga bagay bagay, Isa sa mga gingawa ko is keep remembering random things na ginawa natin. Gawa lang tayo memories babi oki? Love you mwa 🥺'],
+  ['c','Reason #16: Easily Ragebaited','I love ragebaiting my babi wahahaha sori ewan q pero i think normal naman yan huhuh ure gey.'],  
+  ['c','Reason #17: My little home','Somehow, even though LDR tayo, you make me feel like I am exactly where I wanna be when you comfort me or reassure me. Thank you so much bab please lapit ka lang din sakin to do the same to you oki? 💗'],
+  ['c','Reason #18: Many more years to come (hopefully)','We are only one year in and I already have so many things I wanna do with you. Please prepare yourself for more of me :D'],
+  ['c','Reason #19: Simply Moni','Honestly bab, I dont think I need a complicated reason. I just really, really like being your person. And I love you. 💗']
+];
+
+const gachaRewards=rawRewards.map((x,i)=>Object.assign({id:'g'+(i+1),type:x[0],title:x[1],message:x[2],image:x[3]||null},RARITY[x[0]]));
+let gachaBalance=10;
+let redeemedVouchers=[];
+let gachaPullCount=0;
+let collected=[];
+const PITY_MIN=7,PITY_MAX=10; // a legendary is guaranteed somewhere between the 7th and 10th pull of each cycle
+const newPityLimit=()=>PITY_MIN+Math.floor(Math.random()*(PITY_MAX-PITY_MIN+1));
+let pityLimit=newPityLimit();
+let pullsSincePity=0,machineBroken=false,completePokes=0;
+function saveGachaWallet(){
+  try{localStorage.setItem(gachaStorageKey,JSON.stringify({balance:gachaBalance,redeemed:redeemedVouchers,pulls:gachaPullCount,collected:collected,pity:pullsSincePity,pityLimit:pityLimit}));}
+  catch(error){console.warn('Could not save gacha wallet.',error);}
+}
+function renderVoucherHistory(){
+  const history=document.getElementById('voucherHistory');
+  if(!history)return;
+  history.innerHTML='<b>Voucher status</b>';
+  if(!redeemedVouchers.length){
+    const p=document.createElement('p');p.className='hint';p.textContent='No vouchers redeemed yet.';history.appendChild(p);return;
+  }
+  const ul=document.createElement('ul');
+  redeemedVouchers.forEach(code=>{const li=document.createElement('li');li.textContent=(voucherCodes[code]?.description||code)+' · redeemed';ul.appendChild(li);});
+  history.appendChild(ul);
+}
+function showReward(r,note){
+  const box=document.getElementById('gachaResult');
+  box.classList.toggle('legendary',r.type==='l');
+  const rarity=document.createElement('span');rarity.className='rarity';rarity.textContent=r.rarity;
+  const title=document.createElement('b');title.textContent=r.title;
+  const parts=[rarity,title];
+  if(r.image){
+    const wrap=document.createElement('div');wrap.className='gacha-img';
+    const img=new Image();img.alt=r.title;img.src=r.image;
+    img.addEventListener('error',()=>{wrap.classList.add('missing');wrap.textContent='🖼️ Photo coming soon';});
+    wrap.appendChild(img);parts.push(wrap);
+  }
+  const message=document.createElement('p');message.textContent=r.message;
+  const small=document.createElement('small');small.className='hint';small.textContent=note;
+  box.replaceChildren(...parts,message,small);
+}
+function renderInventory(){
+  const grid=document.getElementById('invGrid');
+  document.getElementById('invCount').textContent=collected.length+' / '+gachaRewards.length+' collected';
+  grid.replaceChildren(...gachaRewards.map(r=>{
+    const got=collected.includes(r.id);
+    const b=document.createElement('button');
+    b.className='inv-slot'+(got?' '+r.cls:'');
+    b.textContent=got?r.icon:'?';
+    b.disabled=!got;
+    b.title=got?r.title:'Not found yet';
+    b.setAttribute('aria-label',got?r.title:'Capsule not found yet');
+    if(got)b.addEventListener('click',()=>showReward(r,'From your collection'));
+    return b;
+  }));
+}
+function renderGachaWallet(skipInventory){
+  document.getElementById('gachaBalance').textContent='$'+gachaBalance;
+  const pullButton=document.getElementById('pullGacha');
+  const complete=collected.length>=gachaRewards.length;
+  pullButton.disabled=!machineBroken&&!complete&&gachaBalance<1;
+  pullButton.textContent=machineBroken?'Repair the gawkcha 🔧':complete?'Collection complete! 🎉':gachaBalance<1?'Not enough credits':'Pull a capsule · $1';
+  renderVoucherHistory();
+  if(!skipInventory){renderInventory();renderPity();}
+}
+function renderPity(){
+  const el=document.getElementById('pityHint');
+  if(!el)return;
+  const legendsLeft=gachaRewards.some(r=>r.type==='l'&&!collected.includes(r.id));
+  const due=pullsSincePity>=pityLimit-1;
+  const left=PITY_MAX-pullsSincePity;
+  el.textContent=!legendsLeft?'':due?'✦ Your next pull is a guaranteed legendary!':'✦ Legendary guaranteed within '+left+' pulls';
+}
+function restoreGachaWallet(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(gachaStorageKey)||'null');
+    if(saved&&typeof saved==='object'){
+      if(Number.isFinite(saved.balance)&&saved.balance>=0)gachaBalance=Math.floor(saved.balance);
+      if(Array.isArray(saved.redeemed))redeemedVouchers=saved.redeemed.filter(code=>Object.prototype.hasOwnProperty.call(voucherCodes,code));
+      if(Number.isFinite(saved.pulls)&&saved.pulls>=0)gachaPullCount=Math.floor(saved.pulls);
+      if(Array.isArray(saved.collected))collected=saved.collected.filter(id=>gachaRewards.some(r=>r.id===id));
+      if(Number.isFinite(saved.pity)&&saved.pity>=0)pullsSincePity=Math.floor(saved.pity);
+      if(Number.isInteger(saved.pityLimit)&&saved.pityLimit>=PITY_MIN&&saved.pityLimit<=PITY_MAX)pityLimit=saved.pityLimit;
+    }
+  }catch(error){console.warn('Could not restore gacha wallet.',error);}
+  renderGachaWallet();
+}
+function pickGachaReward(pool){
+  const total=pool.reduce((sum,item)=>sum+item.weight,0);
+  let roll=Math.random()*total;
+  for(const item of pool){roll-=item.weight;if(roll<0)return item;}
+  return pool[0];
+}
+function burst(parent,chars,n,wide){
+  for(let i=0;i<n;i++){
+    const el=document.createElement('span');el.className='fx-p';el.textContent=chars[i%chars.length];
+    const ang=Math.random()*Math.PI*2,dist=70+Math.random()*(wide?260:90);
+    el.style.setProperty('--dx',Math.cos(ang)*dist+'px');el.style.setProperty('--dy',Math.sin(ang)*dist+'px');
+    el.style.fontSize=(0.9+Math.random()*1.2)+'rem';
+    el.addEventListener('animationend',()=>el.remove());
+    parent.appendChild(el);
+  }
+}
+function replayClass(el,cls,ms){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms);}
+function setResultText(title,text){
+  const box=document.getElementById('gachaResult');
+  box.classList.remove('legendary');
+  const b=document.createElement('b');b.textContent=title;
+  const p=document.createElement('p');p.textContent=text;
+  box.replaceChildren(b,p);
+}
+function playLegendaryFx(done){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(done,400);return;}
+  const o=document.createElement('div');o.className='fx-legend';
+  o.innerHTML='<div class="fx-rays"></div><div class="fx-capsule">🌟</div><div class="fx-text">LEGENDARY!</div>';
+  document.body.appendChild(o);
+  let ended=false;
+  const end=()=>{if(ended)return;ended=true;o.classList.add('out');setTimeout(()=>{o.remove();done();},350);};
+  o.addEventListener('click',end);
+  setTimeout(()=>burst(o,['✨','⭐','💛','🌟','💗'],30,true),1200);
+  setTimeout(end,3000);
+}
+function doPull(){
+  const pool=gachaRewards.filter(r=>!collected.includes(r.id));
+  if(gachaBalance<1||!pool.length)return;
+  const legends=pool.filter(r=>r.type==='l');
+  const reward=(legends.length&&pullsSincePity>=pityLimit-1)?pickGachaReward(legends):pickGachaReward(pool);
+  if(reward.type==='l'){pullsSincePity=0;pityLimit=newPityLimit();}else pullsSincePity++;
+  gachaBalance-=1;gachaPullCount+=1;collected.push(reward.id);
+  saveGachaWallet();
+  renderGachaWallet(true);
+  const machine=document.querySelector('.gacha-machine');
+  const resultBox=document.getElementById('gachaResult');
+  document.getElementById('pullGacha').disabled=true;
+  machine.classList.remove('pulling');
+  void machine.offsetWidth;
+  machine.classList.add('pulling');
+  setResultText('The capsule is rolling... ✨');
+  const reveal=()=>{
+    machine.classList.remove('pulling');
+    showReward(reward,'Pull #'+gachaPullCount+' · $1 spent');
+    renderGachaWallet();
+    if(reward.type==='r'){
+      machine.classList.add('rare-glow');setTimeout(()=>machine.classList.remove('rare-glow'),1000);
+      replayClass(resultBox,'rare-pop',850);burst(resultBox,['🎟️','✨','💚'],10);
+    }else if(reward.type==='l'){
+      replayClass(resultBox,'legend-pop',1250);burst(resultBox,['✨','⭐','💛'],16,true);
+    }
+  };
+  if(reward.type==='l')setTimeout(()=>playLegendaryFx(reveal),700);else setTimeout(reveal,700);
+}
+// Easter egg: poking the "Collection complete!" button 10 times breaks the machine.
+const POKE_LINES={3:['Braw.','The collection is complete. Stop poking it maem. 👀'],6:['Ummm.','Bab... 😰'],8:['BAB','WAT R U DOING?'],9:['BAB','IF U PRESS DIS THE WORLD WILL FAKEN EXPLODE 😳']};
+function machineParts(){return{machine:document.querySelector('.gacha-machine'),btn:document.getElementById('pullGacha')};}
+function pokeComplete(){
+  const {machine,btn}=machineParts();
+  completePokes++;
+  btn.style.transform='scale('+(1+completePokes*0.07)+')';
+  if(completePokes>=6)machine.classList.add('rumble');
+  if(POKE_LINES[completePokes])setResultText(...POKE_LINES[completePokes]);
+  if(completePokes>=10)explodeMachine();
+}
+function explodeMachine(){
+  const {machine,btn}=machineParts();
+  machineBroken=true;
+  machine.classList.remove('rumble');machine.classList.add('broken');
+  replayClass(machine,'boom-shake',700);
+  const flash=document.createElement('div');flash.className='fx-boom';document.body.appendChild(flash);
+  setTimeout(()=>flash.remove(),900);
+  burst(machine,['💥','🔥','⚙️','🔩','💨','✨'],28,true);
+  document.querySelector('#capsuleBall span').textContent='💥';
+  document.querySelector('.machine-display').textContent='OUT OF ORDER';
+  document.querySelector('.machine-slot').textContent='BROKEN. OOPS.';
+  btn.style.transform='';
+  setResultText('💥 BOOM.','The gawkcha machine exploded. You did that 💅.');
+  renderGachaWallet(true);
+}
+function repairMachine(){
+  const {machine,btn}=machineParts();
+  btn.disabled=true;btn.textContent='Repairing... 🔧';
+  burst(machine,['🔧','🛠️','✨'],12);
+  setTimeout(()=>{
+    machineBroken=false;completePokes=0;
+    machine.classList.remove('broken');
+    document.querySelector('#capsuleBall span').textContent='?';
+    document.querySelector('.machine-display').textContent='ONE PULL = $1';
+    document.querySelector('.machine-slot').textContent=' Insert Dollar Here';
+    renderGachaWallet(true);
+    setResultText('Machine repaired ✨','Kakadiscover mo yan ng kung ano-ano baby girl sumabog tuloy wahahaha okay nothing to see here now');
+  },1400);
+}
+document.getElementById('pullGacha').addEventListener('click',()=>{
+  if(machineBroken)return repairMachine();
+  if(collected.length>=gachaRewards.length)return pokeComplete();
+  doPull();
+});
+
+document.getElementById('voucherForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const input=document.getElementById('voucherInput');
+  const message=document.getElementById('voucherMessage');
+  const code=input.value.trim().toLowerCase();
+  if(!code){message.textContent='Enter a voucher code first bab!';return;}
+  const voucher=voucherCodes[code];
+  if(!voucher){message.textContent="Dat's not a valid code wahahaha dis neeg inventing code or sum shi";return;}
+  if(redeemedVouchers.includes(code)){message.textContent="You've already redeemed this voucher u greedy cat. Meowming disapproves";return;}
+  redeemedVouchers.push(code);
+  gachaBalance+=voucher.amount;
+  saveGachaWallet();
+  renderGachaWallet();
+  message.textContent='Nice! '+voucher.description+' added $'+voucher.amount+' to your balance my good sir! ✨';
+  input.value='';
+});
+restoreGachaWallet();
+const dateSpots={
+  movie:{sky:'linear-gradient(#2b2540,#4b3f6b 60%,#8a6a8f)',deco:'🎬 🍿 🎞️',lines:['The cats discuss about the movie they watched for 1 hour and 30 minutes, they find reviews and ending explanations in google :D','Popcorn was supposed to last the whole movie. It did not survive the first 5 mins (well at least for the aura-farmer black cat)','After 30 mins.. neither cat is watching the movie... 😈']},
+  stargaze:{sky:'linear-gradient(#10152f,#2c3566 60%,#6e6491)',deco:'✨ 🌠 ✦',lines:['One cat makes a wish. The other says it out loud. "I WISH THERE WERE NO MORE PERIOD CRAMPS FOR MEOWNI" ','The stars are lovely, but someone keeps looking at the other cat instead. *Leans in for a kiss* "erm bab bat may tongue" 👅 ','Shooting star spotted! Both cats wished at the same time. *Insert your open-ended wish here bab whatever it may be :D* The aura-farmer black cat wishes for her wish to come true. ']},
+  picnic:{sky:'linear-gradient(#3a3a6b,#8a78a8 60%,#e7b9c5)',deco:'🍓 🧺 🍰',lines:['The cats packed snacks for four. They are two cats. "Erm bab r u gonna finish that.." says the black cat. "No". "Ohh okay moar 4 me" *kirby vacuum noise* ','Both cat tries to have a romantic picnic. Meowni sees an ant carrying the strawberry at its back. "Erm bab dats our fud.." "YES MAEM" No hesitations, the black cat is currently fighting the ant for a strawberry (he gives a smol piece to the ant wahaha).','The black cat says "im full na". Five minutes later: "bab r u gonna finish that.." ']},
+  game:{sky:'linear-gradient(#1f1b3a,#43307a 60%,#7b5aa6)',deco:'🎮 🕹️ 👾',lines:['Meowni joins the lobby. "Tara bab tft double up". "Shieeet matatalo aq d2 bab" "Im on my way babygirl" ','The cats agreed to play casually. Five minutes later, "dam bab they beating the sht out of us mamaya sila saten" ','The cats said "one more round" three rounds ago. *They wanted to go Silver Div and kept losing btw*']},
+  snacks:{sky:'linear-gradient(#352b4f,#7a5f86 60%,#e3a9b5)',deco:'🍜 🍲 🥟',lines:['The black cat pulls out another bowl of hototay in his magical pocket. "Dam just how much hototay do you have in there?!" Meowni said in her inner thoughts"','Meowni asks where the black cat keeps getting all this hototay. He refuses to reveal his supplier. "A magician never reveals his secrets" Meowni ponders "I wonder where he got that from"','The black cat says he can cook. "Let me cook baby girl" he says in a low growling voice. Meowni watches him put instant noodles, sum hotdogs, and sum chicken in a pot. Meowni goes -___-']}
+};
+const dateSeen=new Set();const dateIdx={};
+document.querySelectorAll('.dateChoice').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.date,spot=dateSpots[k];
+  dateIdx[k]=((dateIdx[k]??-1)+1)%spot.lines.length;
+  document.getElementById('dateScene').style.background=spot.sky;
+  document.getElementById('sceneDeco').textContent=spot.deco;
+  document.getElementById('catBubble').textContent=spot.lines[dateIdx[k]];
+  b.classList.add('visited');dateSeen.add(k);
+  const total=Object.keys(dateSpots).length;
+  document.getElementById('dateStatus').textContent=dateSeen.size<total
+    ?'Spots visited: '+dateSeen.size+' / '+total+'. Keep going, they still have energy to do stuff muhehe.'
+    :'Date night complete. Time to move on to Quizbee 💗';
+}));
+// Day 3 quiz. Edit the questions below: answer is the index (0 = first option) of the correct choice.
+const quizQuestions=[
+  {q:'When did our story officially begin?',options:['A random valorant lobby invite by Gela10','March 31','The day where Avengers Doomsday was announced and Chris Evans said the N-word with the hard R'],answer:0,right:'KOREK maem. The day I met you was the day I got invited by Gela10. Our story started wayyy back :D 💗',wrong:'Hehe, nope 🐾'},
+  {q:'Which Dish did Jeff love most during his stay in Tugue?',options:['Pancit Cabagan','Pancit Batil Patung','Hototay','Pototay'],answer:1,right:'KOREK maem as much as I love hototay the best pa rin talaga yung pancit niyo muhehehe.',wrong:"Naur bab for sure hototay isasagot mo rito so eto yung lalagay ko sa code WAHAHAHHAA nice try kneeg 🍲"},
+  {q:'What does Jeff call himself when he wears the shirt he got from Tugue?',options:['Tuguega-chad','Tuguega-gay','Tuguega-king'],answer:2,right:'The Tuguega-king 👑 yessir',wrong:'Braw for sure chinecheck mo nanaman if mali choice mo ano ilalagay ko sa code... yeeep eto yun baby girl 👕'},
+  {q:'What is one thing we can do together for hours without getting bored?',options:['Vid Call','Staring Contest with a Wall','Gaming'],answer:0,right:'KOREK MAEM. Quality vid call with my favorite person hehe (naka vid call tau rn lamafaw u just said "wag mo iend yung call sasakalin kita"). 🎮💗',wrong:'Nabobored tayo kahit ilang hours tau mag game baby girl, also if staring contest pinili mo must have been ur other bf 🤨'},  
+  {q:"Who is the black cat's favorite person in the whole world?",options:['Yung bonchon cashier sa tugue','Moni','Raymond CEO'],answer:1,right:'Obvious ba bab hehehe you are my favorite human- errmm i mean cat heehehe mwaa. ❤️',wrong:'Bruh why did u even choose this for reyal wala na ako malagay dito sa code na toh!!! (also yes papasabugin ko yan both in this lifetime so fav person ko na papasabugin so valid)'}
+];
+const QUIZ_VOUCHER='paldo'; // must match a code in voucherCodes (Day 2)
+const quizEnds=[
+  {min:0,text:'You deliberately sabotaged dis quiz just so u can see ano ilalagay ko sa code u gay man. Okay time to retry baby girl'},
+  {min:3,text:"Close enough. Iperfect mo tong quiz bab di mo pagsisisihan swear"},
+  {min:5,text:'Perfect score! Meowni is rejoicing. The black cat has been told to pay up. "Fineee here is ur voucher maem" 🎉'}
+];
+let quizIndex=0,quizScore=0;
+function renderQuiz(){
+  const body=document.getElementById('quizBody');
+  const count=document.getElementById('quizCount');
+  const dots=document.getElementById('quizDots');
+  dots.replaceChildren(...quizQuestions.map((_,i)=>{const d=document.createElement('i');if(i<quizIndex)d.className='done';else if(i===quizIndex)d.className='now';return d;}));
+  if(quizIndex>=quizQuestions.length){
+    count.textContent='All done';
+    const end=quizEnds.filter(e=>quizScore>=e.min).pop();
+    const wrap=document.createElement('div');wrap.className='quiz-end';
+    const sc=document.createElement('div');sc.className='score';sc.textContent=quizScore+' / '+quizQuestions.length;
+    const msg=document.createElement('p');msg.textContent=end.text;
+    const again=document.createElement('button');again.textContent='Retry the quiz 🐾';
+    again.addEventListener('click',()=>{quizIndex=0;quizScore=0;renderQuiz();});
+    if(quizScore===quizQuestions.length){
+      const v=document.createElement('div');v.className='quiz-voucher';
+      const t=document.createElement('b');t.textContent='🎟️ Perfect-score voucher';
+      const code=document.createElement('div');code.className='code';code.textContent=QUIZ_VOUCHER;
+      const how=document.createElement('p');how.className='hint';how.textContent='Enter this code in the Day 2 voucher box for $5 more capsule credits.';
+      const copy=document.createElement('button');copy.textContent='Copy code';
+      copy.addEventListener('click',()=>{if(navigator.clipboard)navigator.clipboard.writeText(QUIZ_VOUCHER).then(()=>{copy.textContent='Copied! ✨';},()=>{copy.textContent='Code: '+QUIZ_VOUCHER;});else copy.textContent='Code: '+QUIZ_VOUCHER;});
+      v.append(t,code,how,copy);wrap.append(sc,msg,v,again);
+    }else wrap.append(sc,msg,again);
+    body.replaceChildren(wrap);return;
+  }
+  const item=quizQuestions[quizIndex];
+  count.textContent='Question '+(quizIndex+1)+' of '+quizQuestions.length;
+  const q=document.createElement('p');q.className='quiz-q';q.textContent=item.q;
+  const fb=document.createElement('p');fb.className='quiz-feedback';fb.setAttribute('aria-live','polite');
+  const next=document.createElement('button');next.className='hidden';
+  next.textContent=quizIndex===quizQuestions.length-1?'See my score ✨':'Next question 🐾';
+  next.addEventListener('click',()=>{quizIndex++;renderQuiz();});
+  const opts=item.options.map((text,i)=>{
+    const b=document.createElement('button');b.className='quiz-opt';b.textContent=text;
+    b.addEventListener('click',()=>{
+      opts.forEach((o,j)=>{o.disabled=true;if(j===item.answer)o.classList.add('right');});
+      if(i===item.answer){quizScore++;fb.textContent=item.right;}
+      else{b.classList.add('wrong');fb.textContent=item.wrong;}
+      next.classList.remove('hidden');next.focus();
+    });
+    return b;
+  });
+  body.replaceChildren(q,...opts,fb,next);
+}
+renderQuiz();
+document.getElementById('openLetter').addEventListener('click',()=>{document.getElementById('letter').classList.remove('hidden');document.getElementById('openLetter').textContent="You Opened The Letter"});
+document.querySelectorAll('.photo-frame img').forEach(img=>{
+  const miss=()=>img.parentElement.classList.add('missing');
+  img.addEventListener('error',miss);
+  if(img.complete&&img.naturalWidth===0)miss();
+});
+// DEV RESET: wipes saved unlocks, balance, vouchers and collection, then reloads. Delete before sending.
+(function(){
+  const btn=document.getElementById('devReset');
+  if(!btn)return;
+  let armed=false;
+  btn.addEventListener('click',()=>{
+    if(!armed){
+      armed=true;btn.textContent='Click again to wipe your saved local storage and reset all progress. This cannot be undone.';
+      setTimeout(()=>{armed=false;btn.textContent='Dev: reset all progress';},4000);
+      return;
+    }
+    try{localStorage.removeItem(progressStorageKey);localStorage.removeItem(gachaStorageKey);}
+    catch(error){console.warn('Could not clear saved data.',error);}
+    location.reload();
+  });
+})();
+
+// DRAGGABLE MUSIC PLAYER
+(function(){
+  const player = document.querySelector('.music-player');
+  const handle = player?.querySelector('.music-title');
+
+  if(!player || !handle) return;
+
+  let dragging = false;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  handle.addEventListener('pointerdown', (e) => {
+    dragging = true;
+
+    const rect = player.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+
+    handle.setPointerCapture(e.pointerId);
+  });
+
+  handle.addEventListener('pointermove', (e) => {
+    if(!dragging) return;
+
+    const maxX = window.innerWidth - player.offsetWidth;
+    const maxY = window.innerHeight - player.offsetHeight;
+
+    const x = Math.max(0, Math.min(e.clientX - offsetX, maxX));
+    const y = Math.max(0, Math.min(e.clientY - offsetY, maxY));
+
+    player.style.left = x + 'px';
+    player.style.top = y + 'px';
+    player.style.right = 'auto';
+    player.style.bottom = 'auto';
+  });
+
+  handle.addEventListener('pointerup', () => {
+    dragging = false;
+  });
+
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+  });
+})();
+
+// MEOWNI'S LITTLE MIXTAPE
+const songs = [
+  {name:"Day 1 - The First Surprise", file:"1.mp3"},
+  {name:"Day 2 - Smol Minigame", file:"2.mp3"},
+  {name:"Day 3 - Date Night", file:"3.mp3"},
+  {name:"Day 4 - The Final Chapter", file:"4.mp3"}
+];
+
+const audio = document.getElementById('anniversaryAudio');
+const musicToggle = document.getElementById('musicToggle');
+const musicVolume = document.getElementById('musicVolume');
+const musicStatus = document.getElementById('musicStatus');
+
+const musicSeek = document.getElementById('musicSeek');
+const musicCurrentTime = document.getElementById('musicCurrentTime');
+const musicDuration = document.getElementById('musicDuration');
+
+function formatTime(seconds){
+  if(!Number.isFinite(seconds)) return '0:00';
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return mins + ':' + String(secs).padStart(2,'0');
+}
+
+audio.addEventListener('loadedmetadata',()=>{
+  musicSeek.max = audio.duration;
+  musicDuration.textContent = formatTime(audio.duration);
+});
+
+audio.addEventListener('timeupdate',()=>{
+  musicSeek.value = audio.currentTime;
+  musicCurrentTime.textContent = formatTime(audio.currentTime);
+});
+
+musicSeek.addEventListener('input',()=>{
+  audio.currentTime = Number(musicSeek.value);
+});
+
+const songButtons = [...document.querySelectorAll('[data-song]')];
+
+let currentSong = -1;
+
+audio.volume = Number(musicVolume.value);
+
+function selectSong(index){
+  currentSong = index;
+  const song = songs[index];
+
+  audio.src = song.file;
+  audio.load();
+
+  musicStatus.textContent = '♫ ' + song.name;
+  songButtons.forEach((b,i)=>b.classList.toggle('active',i===index));
+
+  audio.play().then(()=>{
+    musicToggle.textContent = '⏸ Pause';
+  }).catch(()=>{
+    musicToggle.textContent = '▶ Play';
+    musicStatus.textContent = 'Press Play to start ' + song.name;
+  });
+}
+
+songButtons.forEach(button=>{
+  button.addEventListener('click',()=>{
+    selectSong(Number(button.dataset.song));
+  });
+});
+
+musicToggle.addEventListener('click',()=>{
+  if(currentSong===-1){
+    selectSong(0);
+    return;
+  }
+
+  if(audio.paused){
+    audio.play().then(()=>{
+      musicToggle.textContent='⏸ Pause';
+    }).catch(()=>{});
+  }else{
+    audio.pause();
+    musicToggle.textContent='▶ Play';
+  }
+});
+
+musicVolume.addEventListener('input',()=>{
+  audio.volume = Number(musicVolume.value);
+});
+
+audio.addEventListener('ended',()=>{
+  audio.currentTime = 0;
+  audio.play().then(()=>{
+    musicToggle.textContent = '⏸ Pause';
+  }).catch(()=>{
+    musicToggle.textContent = '▶ Play';
+  });
+});
+// Set Day 1 as the initial song without autoplaying
+// Set Day 1 as the initial song
+currentSong = 0;
+audio.src = songs[0].file;
+musicStatus.textContent = '♫ ' + songs[0].name;
+songButtons.forEach((b,i)=>b.classList.toggle('active',i===0));
+
+// Start music on the visitor's first interaction
+document.addEventListener('click', function startMusic(){
+  if(currentSong !== 0) return;
+
+  audio.play().then(()=>{
+    musicToggle.textContent = '⏸ Pause';
+    musicStatus.textContent = '♫ ' + songs[0].name;
+  }).catch(()=>{
+    musicStatus.textContent = 'Press Play to start the music 🎵';
+  });
+}, {once:true});
+
+</script>
+</body>
+</html>
